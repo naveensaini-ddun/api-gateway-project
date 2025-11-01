@@ -1,0 +1,6 @@
+rootProject.name = 'api-gateway-project'
+
+include 'api-gateway'
+include 'user-service'
+include 'order-service'
+include 'product-service'

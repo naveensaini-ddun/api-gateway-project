@@ -1,4 +1,4 @@
-package com.naveensaini.api_gateway;
+package com.naveensaini.api_gateway.filter;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.gateway.filter.GatewayFilter;

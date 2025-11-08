@@ -11,6 +11,10 @@ spring:
       port: 6379
       timeout: 2000ms
 
+jwt:
+  secret: TUL7n/yNfQokVClDi0vHPbEAehZwJqCgxqdPpY6Ohso=
+  expiration: 86400000  # 24 hours in milliseconds
+
 logging:
   level:
     root: INFO

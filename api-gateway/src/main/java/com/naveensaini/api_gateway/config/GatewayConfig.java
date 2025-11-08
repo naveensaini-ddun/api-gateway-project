@@ -25,7 +25,10 @@ public class GatewayConfig {
                         .filters(f -> f
                                 .stripPrefix(1)
                                 .filter(rateLimitFilter)
-                                .filter(authenticationFilter))  // Add auth filter
+                                .filter(authenticationFilter)
+                                .circuitBreaker(config -> config
+                                        .setName("userServiceCircuitBreaker")
+                                        .setFallbackUri("forward:/fallback/users")))
                         .uri("http://localhost:8081"))
 
                 .route("order-service", r -> r
@@ -33,7 +36,10 @@ public class GatewayConfig {
                         .filters(f -> f
                                 .stripPrefix(1)
                                 .filter(rateLimitFilter)
-                                .filter(authenticationFilter))  // Add auth filter
+                                .filter(authenticationFilter)
+                                .circuitBreaker(config -> config
+                                        .setName("orderServiceCircuitBreaker")
+                                        .setFallbackUri("forward:/fallback/orders")))
                         .uri("http://localhost:8082"))
 
                 .route("product-service", r -> r
@@ -41,7 +47,10 @@ public class GatewayConfig {
                         .filters(f -> f
                                 .stripPrefix(1)
                                 .filter(rateLimitFilter)
-                                .filter(authenticationFilter))  // Add auth filter
+                                .filter(authenticationFilter)
+                                .circuitBreaker(config -> config
+                                        .setName("productServiceCircuitBreaker")
+                                        .setFallbackUri("forward:/fallback/products")))
                         .uri("http://localhost:8083"))
 
                 .build();

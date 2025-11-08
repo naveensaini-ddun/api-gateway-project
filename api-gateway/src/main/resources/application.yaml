@@ -11,11 +11,73 @@ spring:
       port: 6379
       timeout: 2000ms
 
+  # Cloud Gateway Config
+  cloud:
+    gateway:
+      httpclient:
+        connect-timeout: 5000
+        response-timeout: 5s
+
+# JWT Configuration
 jwt:
   secret: TUL7n/yNfQokVClDi0vHPbEAehZwJqCgxqdPpY6Ohso=
   expiration: 86400000  # 24 hours in milliseconds
+
+# Resilience4j Circuit Breaker Configuration
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        registerHealthIndicator: true
+        slidingWindowSize: 10                    # Number of calls to track
+        minimumNumberOfCalls: 5                  # Min calls before calculating failure rate
+        permittedNumberOfCallsInHalfOpenState: 3 # Calls allowed in half-open state
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 10s             # Wait time before going to half-open
+        failureRateThreshold: 50                 # 50% failure rate opens circuit
+        eventConsumerBufferSize: 10
+        recordExceptions:
+          - org.springframework.web.client.HttpServerErrorException
+          - java.io.IOException
+          - java.util.concurrent.TimeoutException
+
+    instances:
+      userServiceCircuitBreaker:
+        baseConfig: default
+
+      orderServiceCircuitBreaker:
+        baseConfig: default
+
+      productServiceCircuitBreaker:
+        baseConfig: default
+
+  timelimiter:
+    configs:
+      default:
+        timeoutDuration: 5s
+    instances:
+      userServiceCircuitBreaker:
+        baseConfig: default
+      orderServiceCircuitBreaker:
+        baseConfig: default
+      productServiceCircuitBreaker:
+        baseConfig: default
+
+# Actuator Configuration (to view circuit breaker status)
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,circuitbreakers,circuitbreakerevents
+  endpoint:
+    health:
+      show-details: always
+  health:
+    circuitbreakers:
+      enabled: true
 
 logging:
   level:
     root: INFO
     com.naveensaini.api_gateway: DEBUG
+    io.github.resilience4j: DEBUG

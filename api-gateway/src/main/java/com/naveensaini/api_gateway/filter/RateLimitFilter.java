@@ -10,6 +10,7 @@ import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
 import java.time.Duration;
+import java.util.Objects;
 
 @Component
 public class RateLimitFilter implements GatewayFilter {
@@ -43,6 +44,6 @@ public class RateLimitFilter implements GatewayFilter {
     }
 
     private String getClientId(ServerWebExchange exchange) {
-        return exchange.getRequest().getRemoteAddress().getAddress().getHostAddress();
+        return Objects.requireNonNull(exchange.getRequest().getRemoteAddress()).getAddress().getHostAddress();
     }
 }

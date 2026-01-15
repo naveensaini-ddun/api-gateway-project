@@ -11,6 +11,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.server.ServerWebExchange;
 import reactor.core.publisher.Mono;
 
+import java.util.Objects;
+
 @Component
 public class AuthenticationFilter implements GatewayFilter {
 
@@ -28,20 +30,20 @@ public class AuthenticationFilter implements GatewayFilter {
 
         // Check if Authorization header exists
         if (!request.getHeaders().containsKey("Authorization")) {
-            return onError(exchange, "Missing authorization header", HttpStatus.UNAUTHORIZED);
+            return onAuthenticationError(exchange, "Missing authorization header");
         }
 
-        String authHeader = request.getHeaders().get("Authorization").get(0);
+        String authHeader = Objects.requireNonNull(request.getHeaders().get("Authorization")).get(0);
 
         if (!authHeader.startsWith("Bearer ")) {
-            return onError(exchange, "Invalid authorization header format", HttpStatus.UNAUTHORIZED);
+            return onAuthenticationError(exchange, "Invalid authorization header format");
         }
 
         String token = authHeader.substring(7);
 
         // Validate token
         if (!jwtUtil.validateToken(token)) {
-            return onError(exchange, "Invalid or expired token", HttpStatus.UNAUTHORIZED);
+            return onAuthenticationError(exchange, "Invalid or expired token");
         }
 
         // Add username to request headers for downstream services
@@ -61,9 +63,9 @@ public class AuthenticationFilter implements GatewayFilter {
                path.equals("/actuator/health");
     }
 
-    private Mono<Void> onError(ServerWebExchange exchange, String message, HttpStatus status) {
+    private Mono<Void> onAuthenticationError(ServerWebExchange exchange, String message) {
         ServerHttpResponse response = exchange.getResponse();
-        response.setStatusCode(status);
+        response.setStatusCode(HttpStatus.UNAUTHORIZED);
         response.getHeaders().add("Content-Type", "application/json");
         String body = String.format("{\"error\": \"%s\"}", message);
         return response.writeWith(Mono.just(response.bufferFactory().wrap(body.getBytes())));

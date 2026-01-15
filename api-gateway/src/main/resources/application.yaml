@@ -14,9 +14,11 @@ spring:
   # Cloud Gateway Config
   cloud:
     gateway:
-      httpclient:
-        connect-timeout: 5000
-        response-timeout: 5s
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 5000
+            response-timeout: 5s
 
 # JWT Configuration
 jwt:

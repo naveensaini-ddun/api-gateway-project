@@ -2,6 +2,7 @@ package com.naveensaini.api_gateway.config;
 
 import com.naveensaini.api_gateway.filter.AuthenticationFilter;
 import com.naveensaini.api_gateway.filter.RateLimitFilter;
+import com.naveensaini.api_gateway.filter.ResponseCacheFilter;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.cloud.gateway.route.RouteLocator;
 import org.springframework.cloud.gateway.route.builder.RouteLocatorBuilder;
@@ -17,6 +18,9 @@ public class GatewayConfig {
     @Autowired
     private AuthenticationFilter authenticationFilter;
 
+    @Autowired
+    private ResponseCacheFilter responseCacheFilter;
+
     @Bean
     public RouteLocator customRoutes(RouteLocatorBuilder builder) {
         return builder.routes()
@@ -24,6 +28,7 @@ public class GatewayConfig {
                         .path("/api/users/**")
                         .filters(f -> f
                                 .stripPrefix(1)
+                                .filter(responseCacheFilter)
                                 .filter(rateLimitFilter)
                                 .filter(authenticationFilter)
                                 .circuitBreaker(config -> config
@@ -35,6 +40,7 @@ public class GatewayConfig {
                         .path("/api/orders/**")
                         .filters(f -> f
                                 .stripPrefix(1)
+                                .filter(responseCacheFilter)
                                 .filter(rateLimitFilter)
                                 .filter(authenticationFilter)
                                 .circuitBreaker(config -> config
@@ -46,6 +52,7 @@ public class GatewayConfig {
                         .path("/api/products/**")
                         .filters(f -> f
                                 .stripPrefix(1)
+                                .filter(responseCacheFilter)
                                 .filter(rateLimitFilter)
                                 .filter(authenticationFilter)
                                 .circuitBreaker(config -> config
